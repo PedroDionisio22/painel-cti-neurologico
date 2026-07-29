@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Painel Assistencial — CTI Neurológico</title>
+  <style>
+    :root{--bg:#f3f7f8;--ink:#17343b;--muted:#688087;--card:#fff;--line:#dce8ea;--navy:#123d49;--teal:#0c8b83;--mint:#dff3ed;--gold:#edae49;--red:#d95d5d;--shadow:0 10px 30px rgba(25,63,72,.08)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+    button,input,select{font:inherit}.shell{max-width:1480px;margin:auto;padding:22px}
+    header{background:linear-gradient(125deg,#123d49,#17676c);border-radius:24px;color:#fff;padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;box-shadow:var(--shadow)}
+    .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:11px;opacity:.72}h1{font-size:clamp(25px,4vw,42px);line-height:1.05;margin:7px 0 8px}header p{margin:0;color:#d8ebec;max-width:670px}
+    .status{display:flex;gap:9px;align-items:center;background:#ffffff14;border:1px solid #ffffff2c;border-radius:99px;padding:10px 14px;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:#76e2bd;box-shadow:0 0 0 5px #76e2bd22}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.control,.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 13px;color:var(--ink)}.btn{cursor:pointer;font-weight:700}.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}.btn:hover{transform:translateY(-1px)}
+    .notice{display:flex;gap:10px;align-items:flex-start;background:#fff8e8;border:1px solid #f1d99c;border-radius:14px;padding:12px 14px;margin-bottom:16px;color:#745519}.notice strong{display:block}
+    .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .kpi{padding:17px;min-height:140px;position:relative;overflow:hidden}.kpi:after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;background:var(--mint);right:-24px;top:-24px}.kpi .label{color:var(--muted);font-weight:650;font-size:12px}.value{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:13px 0 5px}.delta{font-size:12px;color:var(--muted)}.good{color:var(--teal)}.bad{color:var(--red)}.warn{color:#ad7514}
+    .grid{display:grid;grid-template-columns:1.35fr .9fr;gap:14px;margin-top:14px}.panel{padding:19px}.panel h2{font-size:17px;margin:0}.panel .sub{color:var(--muted);font-size:12px;margin:3px 0 16px}
+    .bars{display:grid;gap:12px}.bar-row{display:grid;grid-template-columns:190px 1fr 48px;gap:11px;align-items:center}.track{height:11px;background:#eaf1f2;border-radius:99px;overflow:hidden}.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),#68c8b3)}.bar-row b{text-align:right}
+    .ring-wrap{display:flex;align-items:center;gap:22px}.ring{--p:80;width:138px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal) calc(var(--p)*1%),#e6eeee 0);position:relative}.ring:before{content:"";position:absolute;inset:15px;border-radius:50%;background:#fff}.ring div{position:relative;text-align:center;font-size:25px;font-weight:800}.ring small{display:block;color:var(--muted);font-size:10px;font-weight:500}
+    .legend{display:grid;gap:8px;flex:1}.legend-item{display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid #eef3f4}
+    table{border-collapse:collapse;width:100%;font-size:12px}th{text-align:left;color:var(--muted);font-weight:700;padding:9px;border-bottom:1px solid var(--line)}td{padding:10px 9px;border-bottom:1px solid #edf2f3}.pill{display:inline-block;padding:3px 7px;border-radius:99px;background:var(--mint);color:#08746d;font-weight:700}.pill.red{background:#fde8e8;color:#b44242}.pill.yellow{background:#fff1d5;color:#96630d}
+    .ideas{display:grid;gap:10px}.idea{border:1px solid var(--line);border-radius:13px;padding:12px;display:grid;grid-template-columns:32px 1fr;gap:10px}.rank{width:30px;height:30px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}.idea b{display:block}.idea span{font-size:12px;color:var(--muted)}
+    .foot{color:var(--muted);font-size:11px;margin:16px 3px;text-align:center}
+    dialog{border:0;border-radius:20px;padding:0;max-width:680px;width:calc(100% - 30px);box-shadow:0 20px 80px #183d4655}dialog::backdrop{background:#15383f99}.modal{padding:24px}.modal h2{margin-top:0}.modal textarea{width:100%;min-height:160px;border:1px solid var(--line);border-radius:12px;padding:12px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:12px}
+    @media(max-width:1080px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}@media(max-width:680px){.shell{padding:10px}header{padding:22px;align-items:flex-start;flex-direction:column;border-radius:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi{min-height:125px}.value{font-size:25px}.bar-row{grid-template-columns:125px 1fr 40px}.ring-wrap{align-items:flex-start;flex-direction:column}.toolbar .control{flex:1}.wide{grid-column:1/-1}}@media print{.toolbar,.notice{display:none}.shell{max-width:none;padding:0}.card,header{box-shadow:none}.grid{break-inside:avoid}}
+  </style>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <div><div class="eyebrow">Inteligência assistencial</div><h1>CTI Neurológico</h1><p>Painel de qualidade e segurança da Enfermagem para transformar números em prioridades de melhoria.</p></div>
+    <div class="status"><span class="dot"></span><span id="periodStatus">Visão consolidada • 2026</span></div>
+  </header>
+
+  <div class="toolbar">
+    <select class="control" id="month" aria-label="Filtrar mês"><option value="all">Todos os meses</option></select>
+    <select class="control" id="shift" aria-label="Filtrar turno"><option value="all">Todos os turnos</option><option>Diurno</option><option>Noturno</option></select>
+    <button class="btn primary" id="importBtn">Importar dados</button>
+    <button class="btn" id="downloadBtn">Baixar modelo CSV</button>
+    <button class="btn" onclick="window.print()">Gerar relatório</button>
+    <button class="btn" id="resetBtn">Restaurar demonstração</button>
+    <input type="file" id="fileInput" accept=".csv,.json" hidden>
+  </div>
+
+  <div class="notice"><span>ⓘ</span><div><strong>Dados demonstrativos</strong>Use “Importar dados” para analisar a realidade do seu CTI. Os dados permanecem somente neste aparelho.</div></div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid">
+    <article class="card panel">
+      <h2>Adesão às práticas essenciais</h2><p class="sub">Percentual de conformidade nos registros auditados</p>
+      <div class="bars" id="bundleBars"></div>
+    </article>
+    <article class="card panel">
+      <h2>Composição dos eventos</h2><p class="sub">Distribuição dos eventos de segurança notificados</p>
+      <div class="ring-wrap"><div class="ring" id="eventRing"><div><span id="eventTotal">0</span><small>eventos</small></div></div><div class="legend" id="eventLegend"></div></div>
+    </article>
+    <article class="card panel">
+      <h2>Indicadores assistenciais</h2><p class="sub">Resultado, meta e leitura gerencial</p>
+      <div style="overflow:auto"><table><thead><tr><th>Indicador</th><th>Resultado</th><th>Meta</th><th>Status</th></tr></thead><tbody id="indicatorTable"></tbody></table></div>
+    </article>
+    <article class="card panel">
+      <h2>Ideias orientadas pelos dados</h2><p class="sub">Sugestões automáticas priorizadas a partir dos desvios</p>
+      <div class="ideas" id="ideas"></div>
+    </article>
+  </section>
+  <p class="foot">Painel local e offline • Não contém dados pessoais • Indicadores devem ser validados com a SCIH, Qualidade e Direção Técnica.</p>
+</main>
+
+<dialog id="helpDialog"><div class="modal"><h2>Como importar</h2><p>Envie um CSV no mesmo formato do modelo. Cada linha representa um mês e turno. Use ponto como separador decimal e mantenha os títulos das colunas.</p><textarea readonly id="csvPreview"></textarea><div class="modal-actions"><button class="btn" id="closeHelp">Fechar</button><button class="btn primary" id="chooseFile">Escolher arquivo</button></div></div></dialog>
+
+<script>
+const headers=["mes","turno","pacientes_dia","leitos_dia","altas","obitos","quedas","lesoes_pressao","erros_medicacao","pav","itu_cvd","ics_cvc","dias_internacao_altas","readmissoes_48h","auditorias","avaliacao_neuro_ok","bundle_cvc_ok","bundle_cvd_ok","mudanca_decubito_ok","dupla_checagem_ok"];
+const demo=[
+["Jan","Diurno",255,300,26,4,1,2,1,1,1,0,286,1,120,111,114,109,105,116],["Jan","Noturno",250,300,22,5,2,1,2,1,0,1,267,1,110,98,101,103,91,104],
+["Fev","Diurno",262,280,25,3,1,1,1,0,1,0,258,0,118,112,115,111,110,115],["Fev","Noturno",258,280,21,4,1,2,2,1,1,0,243,1,108,100,102,99,92,101],
+["Mar","Diurno",274,310,28,3,0,1,1,1,0,0,290,1,125,119,122,118,116,120],["Mar","Noturno",268,310,23,4,1,1,1,1,1,0,260,1,116,107,109,105,101,108],
+["Abr","Diurno",260,300,27,2,0,1,0,0,0,0,270,0,122,118,120,116,114,119],["Abr","Noturno",255,300,24,3,1,1,1,0,1,0,252,1,112,105,108,102,99,106],
+["Mai","Diurno",271,310,29,3,1,0,1,0,0,0,278,1,126,122,123,120,119,121],["Mai","Noturno",266,310,25,3,0,1,1,1,0,0,249,0,118,112,113,109,105,111],
+["Jun","Diurno",258,300,28,2,0,0,0,0,0,0,255,0,124,121,122,119,118,120],["Jun","Noturno",252,300,23,3,1,1,1,0,1,0,238,1,114,108,110,106,102,109]
+].map(r=>Object.fromEntries(headers.map((h,i)=>[h,i<2?r[i]:Number(r[i])])));
+let data=JSON.parse(localStorage.getItem("cti-neuro-data")||"null")||demo;
+const month=document.querySelector("#month"),shift=document.querySelector("#shift");
+[...new Set(data.map(d=>d.mes))].forEach(m=>month.add(new Option(m,m)));
+const sum=(rows,k)=>rows.reduce((a,r)=>a+(+r[k]||0),0), pct=(a,b)=>b?a/b*100:0, fmt=(n,d=1)=>n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+function aggregate(rows){
+ const patients=sum(rows,"pacientes_dia"),aud=sum(rows,"auditorias"),discharges=sum(rows,"altas"),events={Quedas:sum(rows,"quedas"),"Lesão por pressão":sum(rows,"lesoes_pressao"),"Erro de medicação":sum(rows,"erros_medicacao"),"Infecção associada":sum(rows,"pav")+sum(rows,"itu_cvd")+sum(rows,"ics_cvc")};
+ return {patients,aud,occup:pct(patients,sum(rows,"leitos_dia")),mort:pct(sum(rows,"obitos"),sum(rows,"obitos")+discharges),los:sum(rows,"dias_internacao_altas")/Math.max(discharges,1),readm:pct(sum(rows,"readmissoes_48h"),discharges),falls:sum(rows,"quedas")/Math.max(patients,1)*1000,lpp:sum(rows,"lesoes_pressao")/Math.max(patients,1)*1000,pav:sum(rows,"pav")/Math.max(patients,1)*1000,itu:sum(rows,"itu_cvd")/Math.max(patients,1)*1000,ics:sum(rows,"ics_cvc")/Math.max(patients,1)*1000,events,bundles:{Avaliação_neurológica:pct(sum(rows,"avaliacao_neuro_ok"),aud),Bundle_CVC:pct(sum(rows,"bundle_cvc_ok"),aud),Bundle_CVD:pct(sum(rows,"bundle_cvd_ok"),aud),Mudança_de_decúbito:pct(sum(rows,"mudanca_decubito_ok"),aud),Dupla_checagem:pct(sum(rows,"dupla_checagem_ok"),aud)}};
+}
+function render(){
+ const rows=data.filter(r=>(month.value==="all"||r.mes===month.value)&&(shift.value==="all"||r.turno===shift.value)),a=aggregate(rows);
+ document.querySelector("#periodStatus").textContent=(month.value==="all"?"Visão consolidada":month.value)+" • "+(shift.value==="all"?"Todos os turnos":shift.value);
+ const cards=[["Taxa de ocupação",fmt(a.occup)+"%","Meta gerencial: 85–90%",a.occup<=90?"good":"warn"],["Mortalidade institucional",fmt(a.mort)+"%","Monitorar perfil e gravidade",a.mort<10?"good":"warn"],["Permanência média",fmt(a.los)+" dias","Meta local sugerida: ≤ 10 dias",a.los<=10?"good":"warn"],["Quedas / 1.000 pac.-dia",fmt(a.falls,2),"Meta: 0",a.falls===0?"good":"bad"],["LPP / 1.000 pac.-dia",fmt(a.lpp,2),"Meta: tendência de redução",a.lpp<1?"good":"bad"]];
+ document.querySelector("#kpis").innerHTML=cards.map((c,i)=>`<article class="card kpi ${i===4?"wide":""}"><div class="label">${c[0]}</div><div class="value">${c[1]}</div><div class="delta ${c[3]}">${c[2]}</div></article>`).join("");
+ document.querySelector("#bundleBars").innerHTML=Object.entries(a.bundles).map(([k,v])=>`<div class="bar-row"><span>${k.replaceAll("_"," ")}</span><div class="track"><div class="fill" style="width:${Math.min(v,100)}%;background:${v<90?"linear-gradient(90deg,#edae49,#f3ca79)":""}"></div></div><b>${fmt(v,0)}%</b></div>`).join("");
+ const total=Object.values(a.events).reduce((x,y)=>x+y,0);document.querySelector("#eventTotal").textContent=total;document.querySelector("#eventRing").style.setProperty("--p",Math.min(total*6,100));document.querySelector("#eventLegend").innerHTML=Object.entries(a.events).map(([k,v])=>`<div class="legend-item"><span>${k}</span><b>${v}</b></div>`).join("");
+ const indicators=[["PAV / 1.000 pac.-dia",a.pav,"≤ 2,0",a.pav<=2],["ITU-CVD / 1.000 pac.-dia",a.itu,"≤ 2,0",a.itu<=2],["IPCS-CVC / 1.000 pac.-dia",a.ics,"≤ 1,5",a.ics<=1.5],["Readmissão em 48h",a.readm,"≤ 3,0%",a.readm<=3],["Avaliação neurológica conforme",a.bundles.Avaliação_neurológica,"≥ 95%",a.bundles.Avaliação_neurológica>=95]];
+ document.querySelector("#indicatorTable").innerHTML=indicators.map(([n,v,m,ok],i)=>`<tr><td>${n}</td><td><b>${fmt(v,i===4?0:2)}${i>=3?"%":""}</b></td><td>${m}</td><td><span class="pill ${ok?"":"red"}">${ok?"Dentro da meta":"Atenção"}</span></td></tr>`).join("");
+ const ideas=[];if(a.bundles.Avaliação_neurológica<95)ideas.push(["Padronizar o “neuro check”","Implantar lembrete por horário e auditoria de Escala de Glasgow, pupilas e déficit focal."]);if(a.lpp>=1||a.bundles.Mudança_de_decúbito<95)ideas.push(["Ronda preventiva de pele","Estratificar risco, usar relógio de mudança de decúbito e discutir pacientes críticos no huddle."]);if(a.falls>0)ideas.push(["Revisar barreiras contra quedas","Analisar horário, sedação, delirium, contenção e comunicação do risco na passagem de plantão."]);if(a.pav>2)ideas.push(["Sprint do bundle de PAV","Observar cabeceira, higiene oral, pressão do cuff e despertar diário com devolutiva por turno."]);if(a.bundles.Dupla_checagem<95)ideas.push(["Dupla checagem à beira-leito","Focar drogas vasoativas, sedativos, eletrólitos e identificação positiva do paciente."]);if(!ideas.length)ideas.push(["Sustentar e compartilhar resultados","Reconhecer a equipe, manter auditorias e testar uma meta mais desafiadora com segurança."]);
+ document.querySelector("#ideas").innerHTML=ideas.slice(0,4).map((x,i)=>`<div class="idea"><div class="rank">${i+1}</div><div><b>${x[0]}</b><span>${x[1]}</span></div></div>`).join("");
+}
+function csvText(){return headers.join(",")+"\n"+demo.slice(0,2).map(r=>headers.map(h=>r[h]).join(",")).join("\n")}
+function parseCSV(text){const lines=text.trim().split(/\r?\n/).filter(Boolean),hs=lines[0].split(",").map(x=>x.trim());if(!headers.every(h=>hs.includes(h)))throw Error("Colunas incompatíveis.");return lines.slice(1).map(line=>{const v=line.split(",");return Object.fromEntries(hs.map((h,i)=>[h,i<2?v[i].trim():Number(v[i])]));});}
+document.querySelector("#importBtn").onclick=()=>{document.querySelector("#csvPreview").value=csvText();document.querySelector("#helpDialog").showModal()};document.querySelector("#closeHelp").onclick=()=>document.querySelector("#helpDialog").close();document.querySelector("#chooseFile").onclick=()=>document.querySelector("#fileInput").click();
+document.querySelector("#fileInput").onchange=async e=>{try{const f=e.target.files[0],txt=await f.text();data=f.name.endsWith(".json")?JSON.parse(txt):parseCSV(txt);localStorage.setItem("cti-neuro-data",JSON.stringify(data));location.reload()}catch(err){alert("Não foi possível importar: "+err.message)}};
+document.querySelector("#downloadBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csvText()],{type:"text/csv;charset=utf-8"}));a.download="modelo-dados-cti-neurologico.csv";a.click();URL.revokeObjectURL(a.href)};
+document.querySelector("#resetBtn").onclick=()=>{localStorage.removeItem("cti-neuro-data");location.reload()};month.onchange=shift.onchange=render;render();
+</script>
+</body>
+</html>
